@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import logging
+import math
 import shutil
 import subprocess
 from dataclasses import dataclass, field
@@ -17,6 +19,17 @@ from websockets.exceptions import ConnectionClosed
 
 # The caller's own connection logs here, so a leak scan of the gateway's logs can tell the two sides apart.
 CALLER_LOGGER = logging.getLogger("caller.websocket")
+
+
+def positive_float(text: str) -> float:
+    """Parse a finite playback multiplier."""
+    try:
+        value = float(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("expected a positive finite number") from exc
+    if not math.isfinite(value) or value <= 0:
+        raise argparse.ArgumentTypeError("expected a positive finite number")
+    return value
 
 
 @dataclass

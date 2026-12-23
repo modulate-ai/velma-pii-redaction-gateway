@@ -13,7 +13,7 @@ import os
 import sys
 from pathlib import Path
 
-from .client import CallResult, probe_duration, stream_file
+from .client import CallResult, probe_duration, positive_float, stream_file
 from .harness import Stack
 from .mock_velma import SCENARIOS, fixtures_dir, load_manifest
 from .protocol import tag_counts
@@ -64,7 +64,7 @@ async def run(args: argparse.Namespace) -> int:
         return 2
     duration = _duration(path, args.duration)
     params = {k: v for k, v in (("audio_format", args.audio_format), ("sample_rate", args.sample_rate), ("num_channels", args.num_channels), ("language", args.language)) if v}
-    if duration is None and args.speed != 0:
+    if duration is None:
         print("Audio length unknown (no ffprobe, not a fixture): sending unpaced. Pass --duration to pace it.")
 
     def show(message: dict) -> None:
@@ -74,7 +74,7 @@ async def run(args: argparse.Namespace) -> int:
 
     async def go(url: str, token: str) -> CallResult:
         return await stream_file(
-            url, token, path, duration_s=duration, speed=args.speed or 1.0, audio_params=params, on_message=show
+            url, token, path, duration_s=duration, speed=args.speed, audio_params=params, on_message=show
         )
 
     if args.url:
@@ -116,7 +116,7 @@ def main() -> None:
     parser.add_argument("audio", help="a fixture clip id such as PLN-01, or an audio file")
     parser.add_argument("--velma", choices=("mock", "live"), default="mock")
     parser.add_argument("--scenario", choices=SCENARIOS, default="redact", help="mock scenario (default redact)")
-    parser.add_argument("--speed", type=float, default=4.0, help="playback speed (1 = real time)")
+    parser.add_argument("--speed", type=positive_float, default=4.0, help="playback speed (1 = real time)")
     parser.add_argument("--duration", type=float, help="audio length in seconds, used for pacing")
     parser.add_argument("--audio-format", help="raw formats such as mulaw need this plus --sample-rate and --num-channels")
     parser.add_argument("--sample-rate")

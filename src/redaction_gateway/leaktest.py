@@ -29,7 +29,7 @@ import httpx
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
 
-from .client import CALLER_LOGGER, CallResult, stream_file
+from .client import CALLER_LOGGER, CallResult, positive_float, stream_file
 from .harness import Stack
 from .leak import Leak, find_leak, transcribe
 from .mock_velma import SCENARIOS, fixtures_dir, load_manifest
@@ -223,7 +223,7 @@ def main() -> None:
     parser.add_argument("--velma", choices=("mock", "live"), default="mock")
     parser.add_argument("--scenario", choices=SCENARIOS, default="redact", help="mock scenario (default redact)")
     parser.add_argument("--clips", nargs="*", help="script ids to run, default all fixtures")
-    parser.add_argument("--speed", type=float, default=8.0, help="playback speed; use 1 for real-time lag figures")
+    parser.add_argument("--speed", type=positive_float, default=8.0, help="playback speed; use 1 for real-time lag figures")
     parser.add_argument("--concurrency", type=int, default=3)
     parser.add_argument("--check-audio", action="store_true", help="re-transcribe the redacted audio with Velma (live only)")
     parser.add_argument("--report", help="write a JSON report here")
